@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KPI IKhwan 2026/2027</title>
+    <title>Undangan Pernikahan</title>
     <link rel="icon" type="image/png" href="Desain_tanpa_judul-removebg-preview.png">
     <style>
         /* Menghilangkan margin dan scroll ganda */
@@ -13,6 +13,7 @@
             height: 100%;
             width: 100%;
             overflow: hidden;
+            background-color: #1d4237;
         }
         iframe {
             border: none;
@@ -24,11 +25,54 @@
 </head>
 <body>
 
-    <iframe 
-        src="https://script.google.com/macros/s/AKfycby6AIGo6dFytqWL_Xorc817PvILRR5e6eOzSnca8Yvh8e9fEPZN_GBFlvK1khI3XaSdfg/exec" 
+    <iframe
+        id="frameUndangan"
+        src="https://script.google.com/macros/s/AKfycbwGWjzD-RyRqypNakfgcIIU9CNNoD4vLZmnVRmB3Bgm6PgoWMjKGl4tka27oGCJg7po/exec"
         allow="geolocation; microphone; camera"
         allowfullscreen>
     </iframe>
+
+    <script>
+        (function () {
+            const GAS_EXEC_URL = "https://script.google.com/macros/s/AKfycbwGWjzD-RyRqypNakfgcIIU9CNNoD4vLZmnVRmB3Bgm6PgoWMjKGl4tka27oGCJg7po/exec";
+            const frame = document.getElementById("frameUndangan");
+
+            // Ambil parameter ?to= atau ?nama= dari URL GitHub Pages
+            const params = new URLSearchParams(window.location.search);
+            const rawGuest = params.get("to") || params.get("nama");
+            const guestName = rawGuest ? decodeURIComponent(rawGuest.replace(/\+/g, " ")).trim() : "";
+
+            // Teruskan ?to= ke src iframe Apps Script
+            if (guestName) {
+                const sep = GAS_EXEC_URL.includes("?") ? "&" : "?";
+                frame.src = `${GAS_EXEC_URL}${sep}to=${encodeURIComponent(guestName)}`;
+            } else {
+                frame.src = GAS_EXEC_URL;
+            }
+
+            // Sinkronisasi ulang ke Index.html di dalam iframe setelah selesai dimuat
+            frame.addEventListener("load", function () {
+                if (guestName && frame.contentWindow) {
+                    frame.contentWindow.postMessage({ type: "SET_GUEST", to: guestName }, "*");
+                }
+            });
+
+            // Sinkronisasi judul tab dari data Google Sheets (?action=getJson)
+            fetch(`${GAS_EXEC_URL}?action=getJson`)
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    const raw = Array.isArray(data) ? (data[0] || {}) : (data.settings || data.data || data);
+                    const pria = raw.pria_panggilan || "";
+                    const wanita = raw.wanita_panggilan || "";
+                    if (pria && wanita) {
+                        document.title = `Undangan Pernikahan - ${pria} & ${wanita}`;
+                    }
+                })
+                .catch(function () {
+                    // Biarkan judul default jika gagal mengambil JSON
+                });
+        })();
+    </script>
 
 </body>
 </html>
